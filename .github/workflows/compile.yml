@@ -1,34 +1,27 @@
-name: Compile MonsterEA
-on: [push]
-jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Download MT5
-        run: Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile mt5setup.exe
-      - name: Install MT5
-        run: Start-Process .\mt5setup.exe -ArgumentList "/auto" -Wait
-      - name: Find MetaEditor and Compile
-        run: |
-          $me = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "metaeditor64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          $termExe = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "terminal64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-          Start-Process -FilePath $termExe.FullName -ArgumentList "/portable" -WindowStyle Minimized
-          Start-Sleep -Seconds 30
-          Stop-Process -Name "terminal64" -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 3
-          $terminal = Get-ChildItem -Path "$env:APPDATA\MetaQuotes\Terminal" -Directory | Where-Object { Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh") } | Select-Object -First 1
-          Write-Host "Terminal folder: $($terminal.FullName)"
-          $dest = Join-Path $terminal.FullName "MQL5\Experts"
-          New-Item -ItemType Directory -Force -Path $dest | Out-Null
-          Copy-Item "MonsterEA.mq5" -Destination $dest -Force
-          $logFile = "$dest\compile.log"
-          Start-Process -FilePath $me.FullName -ArgumentList "/compile:`"$dest\MonsterEA.mq5`"", "/log:`"$logFile`"" -Wait -NoNewWindow
-          Write-Host "--- COMPILE LOG ---"
-          Get-Content $logFile -ErrorAction SilentlyContinue
-          Copy-Item "$dest\MonsterEA.ex5" -Destination ".\MonsterEA.ex5" -ErrorAction SilentlyContinue
-      - name: Upload EX5
-        uses: actions/upload-artifact@v4
-        with:
-          name: MonsterEA-ex5
-          path: "MonsterEA.ex5"
+//+------------------------------------------------------------------+
+//|                                                   MonsterEA.mq5 |
+//+------------------------------------------------------------------+
+#property copyright "MonsterEA"
+#property version   "1.00"
+#property strict
+
+input double LotSize = 0.01;
+input int    StopLoss = 100;
+input int    TakeProfit = 200;
+input int    MagicNumber = 123456;
+
+int OnInit()
+{
+   Print("MonsterEA started - Monster Mode ON");
+   return(INIT_SUCCEEDED);
+}
+
+void OnDeinit(const int reason)
+{
+   Print("MonsterEA stopped");
+}
+
+void OnTick()
+{
+   // MonsterEA v1 - basic structure ready for strategy
+}
