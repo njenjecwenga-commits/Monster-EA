@@ -13,8 +13,14 @@ jobs:
         run: |
           $me = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "metaeditor64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           Write-Host "MetaEditor: $($me.FullName)"
-          $terminal = Get-ChildItem -Path "$env:APPDATA\MetaQuotes\Terminal" -Directory | Where-Object { Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh") } | Select-Object -First 1
-          Write-Host "Terminal: $($terminal.FullName)"
+          $termExe = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "terminal64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          Write-Host "Terminal exe: $($termExe.FullName)"
+          Start-Process -FilePath $termExe.FullName -ArgumentList "/portable" -WindowStyle Minimized
+          Start-Sleep -Seconds 30
+          Stop-Process -Name "terminal64" -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          $terminal = Get-ChildItem -Path "$env:APPDATA\MetaQuotes\Terminal" -Directory | Where-Object { $_.Name -ne "Common" } | Select-Object -First 1
+          Write-Host "Terminal folder: $($terminal.FullName)"
           $dest = Join-Path $terminal.FullName "MQL5\Experts"
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
           Copy-Item "MonsterEA.mq5" -Destination $dest -Force
