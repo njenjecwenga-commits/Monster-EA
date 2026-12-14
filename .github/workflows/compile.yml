@@ -13,11 +13,11 @@ jobs:
         run: |
           $me = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "metaeditor64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           Write-Host "MetaEditor: $($me.FullName)"
-          $dest = "C:\Program Files\MetaTrader 5\MQL5\Experts"
+          $terminal = Get-ChildItem -Path "$env:APPDATA\MetaQuotes\Terminal" -Directory | Where-Object { Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh") } | Select-Object -First 1
+          Write-Host "Terminal: $($terminal.FullName)"
+          $dest = Join-Path $terminal.FullName "MQL5\Experts"
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
           Copy-Item "MonsterEA.mq5" -Destination $dest -Force
-          Write-Host "Files in Experts before compile:"
-          Get-ChildItem $dest
           $logFile = "$dest\compile.log"
           Start-Process -FilePath $me.FullName -ArgumentList "/compile:`"$dest\MonsterEA.mq5`"", "/log:`"$logFile`"" -Wait -NoNewWindow
           Write-Host "--- COMPILE LOG ---"
