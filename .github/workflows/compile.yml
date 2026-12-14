@@ -14,11 +14,16 @@ jobs:
           $me = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "metaeditor64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           Write-Host "MetaEditor: $($me.FullName)"
           $dest = "C:\Program Files\MetaTrader 5\MQL5\Experts"
-          New-Item -ItemType Directory -Force -Path $dest
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
           Copy-Item "MonsterEA.mq5" -Destination $dest -Force
-          & $me.FullName /compile:"$dest\MonsterEA.mq5" /log:"compile.log"
-          Get-Content "compile.log" -ErrorAction SilentlyContinue
-          Get-ChildItem -Recurse -Filter "*.ex5" | ForEach-Object { Write-Host $_.FullName }
+          Write-Host "Files in Experts before compile:"
+          Get-ChildItem $dest
+          $logFile = "$dest\compile.log"
+          Start-Process -FilePath $me.FullName -ArgumentList "/compile:`"$dest\MonsterEA.mq5`"", "/log:`"$logFile`"" -Wait -NoNewWindow
+          Write-Host "--- COMPILE LOG ---"
+          Get-Content $logFile -ErrorAction SilentlyContinue
+          Write-Host "--- FILES AFTER ---"
+          Get-ChildItem $dest -Recurse
           Copy-Item "$dest\MonsterEA.ex5" -Destination ".\MonsterEA.ex5" -ErrorAction SilentlyContinue
       - name: Upload EX5
         uses: actions/upload-artifact@v4
