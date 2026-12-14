@@ -13,9 +13,7 @@ jobs:
         run: |
           $me = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "metaeditor64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
           Write-Host "MetaEditor: $($me.FullName)"
-          $terminal = Get-ChildItem -Path "$env:APPDATA\MetaQuotes\Terminal" -Directory | Select-Object -First 1
-          Write-Host "Terminal folder: $($terminal.FullName)"
-          $dest = Join-Path $terminal.FullName "MQL5\Experts"
+          $dest = "C:\Program Files\MetaTrader 5\MQL5\Experts"
           Copy-Item "MonsterEA.mq5" -Destination $dest -Force
           & $me.FullName /compile:"$dest\MonsterEA.mq5" /log:"compile.log"
           Get-Content "compile.log" -ErrorAction SilentlyContinue
