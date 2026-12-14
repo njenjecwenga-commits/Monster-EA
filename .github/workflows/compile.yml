@@ -9,12 +9,20 @@ jobs:
         run: Invoke-WebRequest -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" -OutFile mt5setup.exe
       - name: Install MT5
         run: Start-Process .\mt5setup.exe -ArgumentList "/auto" -Wait
-      - name: Compile
+      - name: Find MetaEditor and Compile
         run: |
-          $metaeditor = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "metaeditor64.exe" | Select-Object -First 1
-          & $metaeditor.FullName /compile:"MonsterEA.mq5" /log
+          $me = Get-ChildItem -Path "C:\Program Files" -Recurse -Filter "metaeditor64.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          Write-Host "MetaEditor: $($me.FullName)"
+          $terminal = Get-ChildItem -Path "$env:APPDATA\MetaQuotes\Terminal" -Directory | Select-Object -First 1
+          Write-Host "Terminal folder: $($terminal.FullName)"
+          $dest = Join-Path $terminal.FullName "MQL5\Experts"
+          Copy-Item "MonsterEA.mq5" -Destination $dest -Force
+          & $me.FullName /compile:"$dest\MonsterEA.mq5" /log:"compile.log"
+          Get-Content "compile.log" -ErrorAction SilentlyContinue
+          Get-ChildItem -Recurse -Filter "*.ex5" | ForEach-Object { Write-Host $_.FullName }
+          Copy-Item "$dest\MonsterEA.ex5" -Destination ".\MonsterEA.ex5" -ErrorAction SilentlyContinue
       - name: Upload EX5
         uses: actions/upload-artifact@v4
         with:
           name: MonsterEA-ex5
-          path: "**/*.ex5"
+          path: "MonsterEA.ex5"
